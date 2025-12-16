@@ -14,8 +14,9 @@ const httpStatus = require("http-status");
 const otherHelper = require("./helper/others.helper");
 const { AddErrorToLogs } = require("./modules/bug/bugController");
 const changephoto = require("./helper/photomanipulate").changephoto;
-const { initSettings } = require("./helper/settings.helper");
 const app = express();
+const cors = require('cors-base');
+
 // Logger middleware
 app.use(logger("dev"));
 app.use(device.capture());
@@ -48,15 +49,14 @@ app.use(cookieParser());
 // Passport middleware
 app.use(passport.initialize());
 
-async function SettingInitiate() {
-  await initSettings().then(() => {
-    // const auth = require('./helper/auth.helper');
-    // auth(passport);
-    // // Passport Config
-    // require('./helper/passport.helper')(passport);
-  });
-  return null;
-}
+const corsOptions = {
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  optionsSuccessStatus: 204,
+};
+
+// Apply CORS to all routes and let cors handle OPTIONS automatically.
+app.use(cors(corsOptions));
 
 // CORS setup for dev
 app.use(function (req, res, next) {
